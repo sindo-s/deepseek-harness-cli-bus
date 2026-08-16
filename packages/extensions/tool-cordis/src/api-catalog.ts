@@ -379,6 +379,37 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
     ],
   },
   {
+    key: 'cliBus',
+    summary: 'Host-side adapter registry, validation boundary, permission gate, and deadline owner.',
+    description: 'Host-side adapter registry, validation boundary, permission gate, and deadline owner.',
+    methods: [
+      {
+        signature: 'register(adapter: CliAdapter): () => void',
+        description: 'Register one adapter until the calling fiber or explicit disposer unloads it.',
+        parameters: [{ name: 'adapter', description: 'manifest and invocation implementation owned by the calling fiber.' }],
+        returns: 'a disposer that unregisters this exact adapter contribution.',
+      },
+      {
+        signature: 'list(): CliAdapterManifest[]',
+        description: 'List detached manifests in stable name order.',
+        parameters: [],
+        returns: 'snapshots of every currently registered adapter manifest.',
+      },
+      {
+        signature: 'describe(name: string): CliAdapterManifest | undefined',
+        description: 'Describe one adapter, or return undefined when it is not registered.',
+        parameters: [{ name: 'name', description: 'exact registered adapter address.' }],
+        returns: 'a detached manifest snapshot, or undefined when absent.',
+      },
+      {
+        signature: 'async invoke(name: string, input: JsonValue, options: CliBusInvokeOptions): Promise<JsonValue>',
+        description: 'Validate, authorize, cooperatively time-bound, execute, and validate one adapter call.',
+        parameters: [{ name: 'name', description: 'exact registered adapter address.' }, { name: 'input', description: 'JSON value to validate against the adapter input schema.' }, { name: 'options', description: 'authenticated agent identity and carrier cancellation.' }],
+        returns: 'the validated, detached JSON result.',
+      },
+    ],
+  },
+  {
     key: 'clientModules',
     summary: 'The web plugin table service: incremental `dsh.client` scan + wire composition + bundle route + index tap.',
     description: 'The web plugin table service: incremental `dsh.client` scan + wire composition + bundle route + index tap. Construction runs the activation scan synchronously — a malformed declaration or missing bundle among the already-loaded entries aggregates into one loud throw (FAILED fiber; the boot activation audit reports it).',
@@ -1471,9 +1502,9 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
         returns: 'the disposer that unregisters the contribution.',
       },
       {
-        signature: 'collect(execution: ToolExecution): DshEnvironment',
+        signature: 'collect(execution: ShellEnvExecution): DshEnvironment',
         description: 'Build the trusted `DSH_*` snapshot for one shell tool execution.',
-        parameters: [{ name: 'execution', description: 'the current tool execution.' }],
+        parameters: [{ name: 'execution', description: 'the current shell execution.' }],
         returns: 'an immutable environment overlay containing built-ins and current contributions.',
       },
       {
@@ -2278,6 +2309,14 @@ export const EVENT_API: readonly EventApiEntry[] = [
     parameters: [{ name: 'req', description: 'the pending decision (agent, tool identity, reason, signal).' }],
   },
   {
+    name: 'cli-bus/change',
+    mode: 'emit',
+    signature: '\'cli-bus/change\'(): void',
+    summary: 'One adapter was registered or unregistered.',
+    description: 'One adapter was registered or unregistered.',
+    parameters: [],
+  },
+  {
     name: 'commands/change',
     mode: 'emit',
     signature: '\'commands/change\'(): void',
@@ -2719,7 +2758,7 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   },
   {
     name: 'BashEnvContributor',
-    declaration: 'export interface BashEnvContributor {\n    name: string;\n    variables: Readonly<Record<DshEnvironmentKey, BashEnvVariable>>;\n    resolve(execution: ToolExecution): Readonly<Partial<Record<DshEnvironmentKey, string>>>;\n}',
+    declaration: 'export interface BashEnvContributor {\n    name: string;\n    variables: Readonly<Record<DshEnvironmentKey, BashEnvVariable>>;\n    resolve(execution: ShellEnvExecution): Readonly<Partial<Record<DshEnvironmentKey, string>>>;\n}',
   },
   {
     name: 'BashEnvVariable',
@@ -2736,6 +2775,22 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'CancelOptions',
     declaration: 'export interface CancelOptions {\n    keepInbox?: boolean | undefined;\n}',
+  },
+  {
+    name: 'CliAdapter',
+    declaration: 'export interface CliAdapter {\n    readonly manifest: CliAdapterManifest;\n    invoke(invocation: CliAdapterInvocation): Promise<unknown>;\n}',
+  },
+  {
+    name: 'CliAdapterInvocation',
+    declaration: 'export interface CliAdapterInvocation {\n    readonly input: JsonValue;\n    readonly agent?: Agent;\n    readonly signal: AbortSignal;\n}',
+  },
+  {
+    name: 'CliAdapterManifest',
+    declaration: 'export interface CliAdapterManifest {\n    readonly apiVersion: typeof CLI_BUS_API_VERSION;\n    readonly name: string;\n    readonly description: string;\n    readonly inputSchema: JsonSchemaNode;\n    readonly outputSchema: JsonSchemaNode;\n    readonly permissions: readonly string[];\n    readonly timeoutMs: number;\n}',
+  },
+  {
+    name: 'CliBusInvokeOptions',
+    declaration: 'export interface CliBusInvokeOptions {\n    readonly agent?: Agent;\n    readonly signal: AbortSignal;\n}',
   },
   {
     name: 'ClientResponse',
@@ -3980,6 +4035,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'SettingsUpdateSource',
     declaration: 'export type SettingsUpdateSource = \'update\' | \'provider\';',
+  },
+  {
+    name: 'ShellEnvExecution',
+    declaration: 'export interface ShellEnvExecution {\n    readonly agent?: Agent;\n}',
   },
   {
     name: 'ShellExecRequest',

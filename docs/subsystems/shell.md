@@ -10,6 +10,8 @@ Source: [`packages/shell/shell/src/types.ts`](../../packages/shell/shell/src/typ
 
 `DSH_*` variables are Harness-owned child-process facts. The model-facing bash tool collects them through `ctx.shellEnv` and passes them through `ShellExecRequest.dshEnv`; the subprocess service removes inherited `DSH_*` names before merging the current snapshot. The `DshEnvironmentKey`/`DshEnvironment` vocabulary is owned by the [subprocess seam](subprocess.md) and re-exported by `dsh-shell`.
 
+Persistent PTY backends collect the same registry at shell spawn for the owning agent. The host-side [`dsh-cli-bus`](../../packages/shell/cli-bus/README.md) uses this path to inject an authenticated `dshx` endpoint into persistent Bash: adapters remain behind the existing shell action and do not add native tool schemas or prompt sections. The bus owns JSON discovery/invocation, permissions, deadlines, and bounded envelopes; the shell subsystem owns only delivery of its managed address and credential.
+
 ## Request vs. spec: the `resolve()` split
 
 The seam separates the **model-/plugin-facing request** (optional `workdir`/`timeoutMs`/`stdoutMaxBytes`, filled from config or request policy) from the **fully-resolved spec** the executor acts on (those fields required). The tool layer calls `ctx.shell.resolve(request)` between them (the repo's "explicit > implicit at package boundaries" rule); a `ShellExecSpec` carries resolved values.
@@ -228,6 +230,45 @@ interface ShellProcessRead {
 
 Generated from source by `scripts/gen-cordis-catalog.ts` (verified fresh by `pnpm run verify-cordis-catalog` in doc-sync; regenerate with `pnpm run gen-cordis-catalog`) — this section is byte-identical in both language sides of the page. Signature blocks use a `ts cordis-catalog` fence and keep the original source JSDoc; dispatch modes are defined in the [primer](../cordis-primer.md#dispatch-modes), and the framework-inherited `ctx` API lives in [cordis-api/inherited.md](../cordis-api/inherited.md).
 
+<a id="ctxclibus--clibusservice"></a>
+
+### `ctx.cliBus` — `CliBusService`
+
+Host-side adapter registry, validation boundary, permission gate, and deadline owner.
+
+```ts cordis-catalog
+/**
+ * Register one adapter until the calling fiber or explicit disposer unloads it.
+ * @param adapter - manifest and invocation implementation owned by the calling fiber.
+ * @returns a disposer that unregisters this exact adapter contribution.
+ */
+register(adapter: CliAdapter): () => void
+
+/**
+ * List detached manifests in stable name order.
+ * @returns snapshots of every currently registered adapter manifest.
+ */
+list(): CliAdapterManifest[]
+
+/**
+ * Describe one adapter, or return undefined when it is not registered.
+ * @param name - exact registered adapter address.
+ * @returns a detached manifest snapshot, or undefined when absent.
+ */
+describe(name: string): CliAdapterManifest | undefined
+
+/**
+ * Validate, authorize, cooperatively time-bound, execute, and validate one adapter call.
+ * @param name - exact registered adapter address.
+ * @param input - JSON value to validate against the adapter input schema.
+ * @param options - authenticated agent identity and carrier cancellation.
+ * @returns the validated, detached JSON result.
+ */
+async invoke(name: string, input: JsonValue, options: CliBusInvokeOptions): Promise<JsonValue>
+```
+
+Source: [`packages/shell/cli-bus/src/index.ts:212`](../../packages/shell/cli-bus/src/index.ts)
+
 <a id="ctxshell--shellexecutor-abstract-seam"></a>
 
 ### `ctx.shell` — `ShellExecutor` (abstract seam)
@@ -285,10 +326,10 @@ register(contributor: BashEnvContributor): () => void
 
 /**
  * Build the trusted `DSH_*` snapshot for one shell tool execution.
- * @param execution - the current tool execution.
+ * @param execution - the current shell execution.
  * @returns an immutable environment overlay containing built-ins and current contributions.
  */
-collect(execution: ToolExecution): DshEnvironment
+collect(execution: ShellEnvExecution): DshEnvironment
 
 /**
  * Enumerate plugin-contributed variables without executing their resolvers.
@@ -297,7 +338,27 @@ collect(execution: ToolExecution): DshEnvironment
 list(): BashEnvVariableInfo[]
 ```
 
-Types: [DshEnvironment](subprocess.md) · [ToolExecution](tools.md)
+Types: [DshEnvironment](subprocess.md)
 
-Source: [`packages/shell/shell-env/src/index.ts:89`](../../packages/shell/shell-env/src/index.ts)
+Source: [`packages/shell/shell-env/src/index.ts:95`](../../packages/shell/shell-env/src/index.ts)
+
+<a id="cli-bus-events"></a>
+
+### `cli-bus/*` events
+
+<a id="cli-buschange--emit"></a>
+
+#### `cli-bus/change` — emit
+
+One adapter was registered or unregistered.
+
+```ts cordis-catalog
+/**
+ * One adapter was registered or unregistered.
+ * @mode emit
+ */
+'cli-bus/change'(): void
+```
+
+Source: [`packages/shell/cli-bus/src/index.ts:30`](../../packages/shell/cli-bus/src/index.ts)
 <!-- END GENERATED cordis-surface -->

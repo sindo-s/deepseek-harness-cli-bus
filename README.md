@@ -34,6 +34,19 @@ pnpm run build
 pnpm dsh web
 ```
 
+### Run the Minimal + CLI bus distribution
+
+This community distribution preserves Minimal's fixed prompt and two native tools while making host adapters available through `dshx` inside persistent Bash. Native Windows is not supported by the current persistent-terminal provider; use Linux, macOS, or [WSL](https://learn.microsoft.com/windows/wsl/install).
+
+```sh
+git clone https://github.com/sindo-s/deepseek-harness-cli-bus.git
+cd deepseek-harness-cli-bus
+pnpm run setup:minimal-cli-bus
+pnpm run dsh:minimal
+```
+
+The setup command installs dependencies, builds the workspace, and links the source checkout's `dshx` executable. `dsh:minimal` starts the Web UI with Minimal selected for new sessions; no manual symlink or PATH edit is required.
+
 ## Community and support
 
 - Feel free to submit feedback or bug reports through [GitHub Discussions](https://github.com/deepseek-ai/deepseek-harness/discussions).

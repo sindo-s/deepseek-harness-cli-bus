@@ -1,0 +1,6 @@
+# Bilingual-pair consistency record (docs/i18n/README.md): the git blob hash of each
+# side as of the last confirmed-consistent state. Both languages carry equal authority;
+# after editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-08-16-minimal-cli-plugin-bus.md
+2026-08-16-minimal-cli-plugin-bus.md: 98ec240d765fc28b4a0cd103bc5a771c19e66b49
+2026-08-16-minimal-cli-plugin-bus.zh.md: 6e84b798421c0e50e55d84410b8b7b8f036b5587

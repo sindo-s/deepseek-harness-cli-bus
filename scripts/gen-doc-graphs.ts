@@ -270,6 +270,13 @@ const SERVICE_ROLES: ServiceRole[] = [
     note: 'Registers capabilities, owns Code Mode transport, and routes calls through pre-policy, monotonic guards, around dispatch, post-policy, and final-result observation.',
   },
   {
+    key: 'cliBus',
+    pkg: 'cli-bus',
+    title: 'Shell CLI adapter registry',
+    mode: 'seam',
+    note: 'Registers versioned JSON adapters behind one policy boundary; sibling carrier and adapter subpaths consume the service without contributing model-native tool schemas.',
+  },
+  {
     key: 'userQuestions',
     pkg: 'user-questions',
     title: 'Human question/answer seam',

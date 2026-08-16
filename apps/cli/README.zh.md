@@ -15,6 +15,10 @@
 
 运行命令时所在的目录将作为默认 workspace 根目录。`web` 和 `headless` profile 在首次使用时会从随附模板自动初始化；其他任何 profile 都必须通过 `dsh plugin` 创建。
 
+## Shell 适配器客户端（`dshx`）
+
+该包还会安装 `dshx`，它是宿主侧 [`@deepseek-ai/dsh-cli-bus`](../../packages/shell/cli-bus/README.md) 的 JSON stdin/stdout 客户端。它刻意不作为 `dsh` launcher 子命令：受管 shell 通过 `DSH_CLI_BUS_URL` 与 `DSH_CLI_BUS_TOKEN` 收到逐 agent endpoint 和 bearer token，再使用 `dshx list`、`dshx describe <adapter>` 或 `dshx invoke <adapter>`。这样，模型原生工具目录保持不变，插件能力成为普通的嵌套 shell action。在受管 DSH shell 之外，`dshx` 会以 JSON `BUS_UNAVAILABLE` envelope 失败。
+
 ## 应用参数
 
 启动器只解析自身的 flag，并将其后的所有内容交给已启动的 profile；注入该 profile 的任意应用插件都可以解析这份共享的不可变快照（[`dsh-cmdline`](../../packages/boot/cmdline/README.md)）。因此，启动器的 flag 必须写在最前面；启动器无法识别的第一个 token 标志着应用参数的开始：
@@ -45,3 +49,5 @@ profile 目录包含一个 `package.json`，其中记录树外插件依赖，以
 ## 开发
 
 生产运行需要已构建的包与前端产物。请在仓库根目录单独运行 `pnpm run build`，然后使用 `pnpm dsh <args...>` 运行 TypeScript 入口并转发所有参数；模块解析约定以[源码执行参考](reference/README.md#source-execution)为准。
+
+仓库级 `setup:minimal-cli-bus` 脚本会安装并构建源码 checkout，再在 pnpm 脚本 PATH 中创建可移植的 `dsh` 与 `dshx` shim。`pnpm run dsh:minimal` 应用 [`config/minimal-cli-bus.cordis.patch.yml`](config/minimal-cli-bus.cordis.patch.yml)，只把新 Web 会话的默认 preset 改为 `minimal`，然后启动普通源码 launcher。

@@ -18,13 +18,13 @@
       "path": "../../../vendor/schemastery"
     },
     {
+      "path": "../../core/agent"
+    },
+    {
       "path": "../../shell/shell"
     },
     {
       "path": "../../util/home-paths"
-    },
-    {
-      "path": "../../core/tools"
     },
     {
       "path": "../../session/session-persistence"

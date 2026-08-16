@@ -207,6 +207,20 @@
     - id: shell-env
       name: '@deepseek-ai/dsh-shell-env'
 
+    # The CLI bus is a host-side capability registry and authenticated loopback
+    # carrier. It contributes only managed shell environment facts; it never
+    # registers on ctx.tools or adds prompt text. Missing permission decisions
+    # fail closed, while the shipped read-only examples are explicitly allowed.
+    - id: cli-bus
+      name: '@deepseek-ai/dsh-cli-bus'
+      config:
+        permissions:
+          network.read: allow
+          skills.read: allow
+
+    - id: cli-bus-server
+      name: '@deepseek-ai/dsh-cli-bus/server'
+
     - id: tool-bash
       name: '@deepseek-ai/dsh-tool-bash'
       disabled: !!js process.platform === 'win32'
@@ -239,6 +253,11 @@
 
     - id: skill-filesystem
       name: '@deepseek-ai/dsh-skill-filesystem'
+
+    # Direct registry adapter: scoped skill discovery/loading remains invisible
+    # to the native tool catalog and is reached only through dshx in a shell.
+    - id: cli-bus-skill-adapter
+      name: '@deepseek-ai/dsh-cli-bus/skill-adapter'
 
     - id: skill-badge
       name: '@deepseek-ai/dsh-skill-badge'
@@ -410,6 +429,13 @@
       name: '@deepseek-ai/dsh-web-search-deepseek'
       config:
         apiKeyEnv: DEEPSEEK_API_KEY
+
+    # Direct capability adapter: reuses provider selection and cancellation on
+    # ctx.web without mounting a second model-native web_search schema.
+    - id: cli-bus-web-adapter
+      name: '@deepseek-ai/dsh-cli-bus/web-adapter'
+      config:
+        timeoutMs: 60000
 
     - id: tool-web
       name: '@deepseek-ai/dsh-tool-web'

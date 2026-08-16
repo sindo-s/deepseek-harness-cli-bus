@@ -8,9 +8,11 @@ The patch gates both shell stacks by platform on its own rows: `bash-sandbox`/`t
 
 The row set and its rationale are documented inline in the patch file; the [generated composition graph](../../../apps/cli/composition.md) renders it.
 
+The base also mounts the host-side [`cli-bus`](../../shell/cli-bus/README.md), its authenticated loopback carrier, and direct Web/skill adapters. The carrier contributes only agent-scoped `DSH_CLI_BUS_*` environment entries collected by one-shot and persistent shells. It does not register a model-native schema or prompt section; mode bundles remain authoritative for their tool catalogs and prompt behavior. The shipped read-only example permissions (`network.read`, `skills.read`) are explicit allows, while any later adapter permission is unconfigured and therefore fails closed until a deployment overrides the bus row.
+
 ## Model Experience
 
-Indirectly, through the inserted rows: this bundle selects the shipped persona-less prompt base, tool set, and DeepSeek adapter that mode bundles specialize, and contributes no model-visible text of its own.
+Indirectly, through the inserted rows: this bundle selects the shipped persona-less prompt base, tool set, and DeepSeek adapter that mode bundles specialize, and contributes no model-visible text of its own. The CLI bus changes only shell child environment and host-side discovery; adapter manifests enter history only after a model chooses to invoke `dshx` through an existing shell tool.
 
 #### KV Cache effect
 

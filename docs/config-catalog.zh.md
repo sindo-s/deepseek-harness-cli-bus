@@ -389,6 +389,25 @@ export type Config = LocalConfig
 
 来源：[`packages/shell/bash-sandbox/src/index.ts:35`](../packages/shell/bash-sandbox/src/index.ts)
 
+<a id="deepseek-aidsh-cli-bus"></a>
+
+## `@deepseek-ai/dsh-cli-bus`
+
+```ts config-catalog
+/** Configuration for the registry-owned permission and timeout boundary. */
+export interface Config {
+  /** Permission-id decisions. Missing entries fail closed. */
+  readonly permissions?: Readonly<Record<string, CliBusPermissionDecision>>
+  /** Ceiling applied to every adapter timeout. */
+  readonly maxTimeoutMs?: number
+}
+
+/** One deployment decision for a declared adapter permission. */
+export type CliBusPermissionDecision = 'allow' | 'ask' | 'deny'
+```
+
+来源：[`packages/shell/cli-bus/src/index.ts:50`](../packages/shell/cli-bus/src/index.ts)
+
 <a id="deepseek-aidsh-client-connection"></a>
 
 ## `@deepseek-ai/dsh-client-connection`

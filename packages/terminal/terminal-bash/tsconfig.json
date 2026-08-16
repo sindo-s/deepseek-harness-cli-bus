@@ -24,6 +24,9 @@
       "path": "../../core/session"
     },
     {
+      "path": "../../shell/shell-env"
+    },
+    {
       "path": "../terminal"
     },
     {

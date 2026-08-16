@@ -1,0 +1,7 @@
+# Source-checkout convenience overlay. It changes only the preset selected for
+# new Web sessions; the shipped Minimal composition and host CLI bus remain the
+# same rows used by an ordinary Web launch.
+
+- id: agent-presets
+  config:
+    default: minimal

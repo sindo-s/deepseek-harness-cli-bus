@@ -15,6 +15,10 @@ The `dsh` command is the product launcher for profiles: ordered stacks of plugin
 
 The invoking directory is the default workspace root. The `web` and `headless` profiles auto-initialize on first use from shipped templates; any other profile must be created through `dsh plugin`.
 
+## Shell adapter client (`dshx`)
+
+The package also installs `dshx`, the JSON stdin/stdout client for the host-side [`@deepseek-ai/dsh-cli-bus`](../../packages/shell/cli-bus/README.md). It is intentionally not a `dsh` launcher subcommand: a managed shell receives its per-agent endpoint and bearer token through `DSH_CLI_BUS_URL` and `DSH_CLI_BUS_TOKEN`, then uses `dshx list`, `dshx describe <adapter>`, or `dshx invoke <adapter>`. This keeps the model-native tool catalog unchanged and makes plugin capabilities ordinary nested shell actions. Outside a managed DSH shell, `dshx` fails with a JSON `BUS_UNAVAILABLE` envelope.
+
 ## App arguments
 
 The launcher parses only its own flags and hands everything after them to the booted profile, where any injected app plugin may parse the shared immutable snapshot ([`dsh-cmdline`](../../packages/boot/cmdline/README.md)). Launcher flags therefore come first, and the first token the launcher does not recognize starts the app's arguments:
@@ -45,3 +49,5 @@ The [CLI behavior reference](reference/README.md) owns exact layer precedence, f
 ## Development
 
 Production runs require built package and frontend artifacts. From the repository root, run `pnpm run build` separately, then use `pnpm dsh <args...>` to run the TypeScript entry and forward every argument; the [source-execution reference](reference/README.md#source-execution) owns the module-resolution contract.
+
+The repository-level `setup:minimal-cli-bus` script installs and builds a source checkout, then creates portable `dsh` and `dshx` shims in the pnpm script PATH. `pnpm run dsh:minimal` applies [`config/minimal-cli-bus.cordis.patch.yml`](config/minimal-cli-bus.cordis.patch.yml), which changes only the default preset for new Web sessions to `minimal`, then starts the ordinary source launcher.

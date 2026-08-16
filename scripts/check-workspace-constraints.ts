@@ -133,6 +133,14 @@ function workspaceManifests(): WorkspaceManifest[] {
 const packageFileExtras: Readonly<Record<string, readonly string[]>> = {
   // Profile bundles publish their dsh.bundle.patch layer beside the lib.
   '@deepseek-ai/dsh-base': ['cordis.patch.yml'],
+  // The CLI bus publishes independent Cordis plugin entry points so a profile
+  // can compose its carrier and selected adapters without eager side effects.
+  '@deepseek-ai/dsh-cli-bus': [
+    'lib/server.js',
+    'lib/skill-adapter.js',
+    'lib/tool-adapter.js',
+    'lib/web-adapter.js',
+  ],
   '@deepseek-ai/dsh-web-app': ['cordis.patch.yml'],
   '@deepseek-ai/dsh-headless': ['cordis.patch.yml'],
   '@deepseek-ai/dsh-client-ui-theme': ['lib/styles'],

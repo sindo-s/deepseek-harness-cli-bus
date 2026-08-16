@@ -34,6 +34,19 @@ pnpm run build
 pnpm dsh web
 ```
 
+### 运行 Minimal + CLI 总线发行版
+
+这个社区发行版保留 Minimal 的固定 prompt 与两个原生工具，同时允许持久 Bash 通过 `dshx` 访问宿主适配器。当前持久终端提供方不支持原生 Windows；请使用 Linux、macOS 或 [WSL](https://learn.microsoft.com/windows/wsl/install)。
+
+```sh
+git clone https://github.com/sindo-s/deepseek-harness-cli-bus.git
+cd deepseek-harness-cli-bus
+pnpm run setup:minimal-cli-bus
+pnpm run dsh:minimal
+```
+
+初始化命令会安装依赖、构建工作区，并链接源码 checkout 中的 `dshx` 可执行程序。`dsh:minimal` 启动 Web UI，并为新会话默认选择 Minimal；无需手工创建符号链接或修改 PATH。
+
 ## 社区与支持
 
 - 欢迎通过 [GitHub Discussions](https://github.com/deepseek-ai/deepseek-harness/discussions) 提交反馈或 bug 报告。

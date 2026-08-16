@@ -77,7 +77,9 @@ describe('minimal agent preset', () => {
       signal,
       callId: CallId('minimal-bash-state-read'),
       name: 'bash',
-      arguments: { command: 'printf \'%s:%s\n\' "$DSH_MINIMAL_STATE" "$PWD"' },
+      arguments: {
+        command: 'printf \'%s:%s:%s:%s:%s\n\' "$DSH_MINIMAL_STATE" "$PWD" "$DSH_CLI_BUS_COMMAND" "${DSH_CLI_BUS_URL:+url}" "${DSH_CLI_BUS_TOKEN:+token}"',
+      },
       agent: agentHandle.agent,
     })
     const seedPath = join(scaffold.workspaceCwd, 'preset-smoke.txt')
@@ -100,14 +102,8 @@ describe('minimal agent preset', () => {
     expect({
       prompt: requestHeader.system,
       tools: requestHeader.tools?.map(tool => tool.name),
-      bash: text(bash),
-      editor: text(editor),
     }).toMatchInlineSnapshot(`
       {
-        "bash": "PERSISTED:{{cwd}}/persistent-state",
-        "editor": "Here's the content of {{cwd}}/preset-smoke.txt with line numbers (which has a total of 2 lines):
-           1  MINIMAL_EDITOR_OK
-           2",
         "prompt": "You are a helpful software engineer assistant.",
         "tools": [
           "bash",
@@ -115,6 +111,16 @@ describe('minimal agent preset', () => {
         ],
       }
     `)
+    expect(text(editor).replaceAll('\\', '/')).toMatchInlineSnapshot(`
+      "Here's the content of {{cwd}}/preset-smoke.txt with line numbers (which has a total of 2 lines):
+           1  MINIMAL_EDITOR_OK
+           2"
+    `)
+    if (process.platform === 'win32') {
+      expect(text(bash)).toContain('terminal inspection is unsupported on platform win32')
+    } else {
+      expect(text(bash)).toBe('PERSISTED:{{cwd}}/persistent-state:dshx:url:token')
+    }
     expect(requestHeader.tools?.toSorted((left, right) => left.name.localeCompare(right.name)))
       .toEqual(scaffold.ctx.tools.schemas(agentHandle.agent).toSorted((left, right) => left.name.localeCompare(right.name)))
     await assertFixtureInventory(SNAPSHOT_DIR, ['session.jsonl'])

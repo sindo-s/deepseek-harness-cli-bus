@@ -8,9 +8,11 @@ patch 在自身上按平台门控两个 shell 栈：`bash-sandbox`/`tool-bash` �
 
 行集合及其设计依据以行内注释写在 patch 文件里；[生成的组合图](../../../apps/cli/composition.md)负责渲染它。
 
+基础组合包还会挂载宿主侧 [`cli-bus`](../../shell/cli-bus/README.md)、其认证 loopback 载体，以及直接的 Web／skill 适配器。载体只贡献供一次性与持久 shell 收集的 agent 作用域 `DSH_CLI_BUS_*` 环境项。它不会注册模型原生 schema 或 prompt 段落；各 mode bundle 仍然拥有其工具目录与 prompt 行为。随附的只读示例权限（`network.read`、`skills.read`）被明确允许，任何后续适配器权限则保持未配置，并在部署覆盖 bus 行之前故障关闭。
+
 ## 模型体验
 
-通过插入的行间接产生影响：该组合包选定了随发行版交付的无 persona 提示词基座、工具集合与 DeepSeek 适配器，供各模式组合包进一步特化；它自身不贡献任何模型可见文本。
+通过插入的行间接产生影响：该组合包选定了随发行版交付的无 persona 提示词基座、工具集合与 DeepSeek 适配器，供各模式组合包进一步特化；它自身不贡献任何模型可见文本。CLI bus 只改变 shell 子进程环境和宿主侧发现；只有模型选择经现有 shell 工具调用 `dshx` 后，适配器 manifest 才会进入历史。
 
 #### KV Cache 影响
 
